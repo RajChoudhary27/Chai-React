@@ -1,8 +1,6 @@
-
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faBookmark } from '@fortawesome/free-regular-svg-icons';
 import { faUpload, faStar } from '@fortawesome/free-solid-svg-icons';
-
 function Card(props)
 {
    return(
@@ -13,29 +11,29 @@ function Card(props)
                <FontAwesomeIcon icon={faUpload} />
         </div>
 
-        <img src="https://i.pravatar.cc/150?img=5" alt="profile" className="profile-img"/>
+        <img src={props.user.image} alt="profile" className="profile-img"/>
 
-        <h2>{props.user}</h2>
-        <p className="role">Product designer</p>
+        <h2>{props.user.name}</h2>
+        <p className="role">{props.user.role}</p>
 
         <div className="tags">
-            <span>Figma</span>
-            <span>UX Design</span>
+            <span>{props.user.skills[0]}</span>
+            <span>{props.user.skills[1]}</span>
         </div>
 
         <div className="stats">
             <div>
-                <h3><FontAwesomeIcon icon={faStar} /> 4.5</h3>
+                <h3><FontAwesomeIcon icon={faStar} /> {props.user.rating}</h3>
                 <p>Rating</p>
             </div>
 
             <div>
-                <h3>$15K+</h3>
+                <h3>{props.user.earned}</h3>
                 <p>Earned</p>
             </div>
 
             <div>
-                <h3>$80/hr</h3>
+                <h3>{props.user.rate}</h3>
                 <p>Rate</p>
             </div>
         </div>
