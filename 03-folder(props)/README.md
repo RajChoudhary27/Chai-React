@@ -3,4 +3,4 @@ Props (properties) are used to pass data from a parent component to a child comp
 They are read-only, meaning a child cannot change the props it receives.
 Props make components dynamic and reusable.
 
-Props alway return object.
+Props always return object.
