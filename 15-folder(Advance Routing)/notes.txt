@@ -1,0 +1,142 @@
+================================================================================
+  REACT & ADVANCE ROUTING NOTES (15-folder: Advance Routing)
+================================================================================
+
+Is project mein use hue saare concepts ke short & clear notes neeche diye gaye hain.
+
+
+--------------------------------------------------------------------------------
+1. PROJECT STRUCTURE & IMPORTS / EXPORTS
+--------------------------------------------------------------------------------
+- Folder Structure:
+  - `src/Components/` -> Reusable UI parts (jaise `Navbar.jsx`, `Footer.jsx`)
+  - `src/Pages/`      -> Route-specific pages (`Home.jsx`, `About.jsx`, `Services.jsx`, `Error.jsx`)
+
+- Default Export vs Named Export:
+  - Agar file ke end mein `export default Navbar` likha hai (Default Export):
+    -> Import karte waqt curly braces `{ }` NAHI lagate:
+       `import Navbar from './Components/Navbar'`
+  - Agar `export const Navbar = ...` likha ho (Named Export):
+    -> Import karte waqt curly braces `{ }` lagate hain:
+       `import { Navbar } from './Components/Navbar'`
+  - Note: React aur `react-router-dom` se `Routes`, `Route`, `Link`, `Outlet`,
+    `useParams`, `Navigate` named exports hain, isliye unhe `{ ... }` mein import
+    karte hain.
+
+
+--------------------------------------------------------------------------------
+2. BROWSERROUTER SETUP (`src/main.jsx`)
+--------------------------------------------------------------------------------
+- Puri `<App />` ko `<BrowserRouter>` ke andar wrap karna zaroori hai:
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
+- Yeh browser ke URL bar ko React app ke saath sync karta hai taaki bina page
+  reload hue routes change ho sakein (Single Page Application - SPA).
+
+
+--------------------------------------------------------------------------------
+3. BASIC ROUTING (`<Routes>` & `<Route>`) (`src/App.jsx`)
+--------------------------------------------------------------------------------
+- `<Routes>`: Saare `<Route>` components ka container hota hai. Current URL se
+  jo sabse best `<Route>` match hota hai, sirf wahi render hota hai.
+- `<Route path="..." element={<Component />} />`:
+  - `path`: URL ka rasta (jaise `/`, `/About`, `/Services`).
+  - `element`: Us URL par kaun sa React component dikhana hai.
+- Layout components (`<Navbar />` aur `<Footer />`) ko `<Routes>` ke bahar rakha
+  hai taaki woh har page par visible rahein.
+
+
+--------------------------------------------------------------------------------
+4. CLIENT-SIDE NAVIGATION (`<Link>`) (`Navbar.jsx`, `Error.jsx`, `App.jsx`)
+--------------------------------------------------------------------------------
+- HTML ke `<a>` tag ki jagah React Router ka `<Link to="...">` use karte hain:
+    <Link to="/About">About</Link>
+- Fayda: `<a>` tag pura browser page reload karta hai, jabki `<Link>` sirf URL
+  aur component change karta hai bina page refresh kiye.
+
+
+--------------------------------------------------------------------------------
+5. 404 / FALLBACK ROUTE (`path="*"`) (`src/App.jsx` & `src/Pages/Error.jsx`)
+--------------------------------------------------------------------------------
+- `<Route path="*" element={<Error />} />`
+- `*` (wildcard) har us URL ko match karta hai jo kisi aur route se match nahi
+  hota (galat URL daalne par 404 page dikhane ke liye use hota hai).
+
+
+--------------------------------------------------------------------------------
+6. REDIRECT (`<Navigate>`) (`src/App.jsx`)
+--------------------------------------------------------------------------------
+- `<Route path="/Service" element={<Navigate to="/Services" replace />} />`
+- Jab user ko ek URL se dusre URL par automatically bhejna ho tab `<Navigate>`
+  use karte hain.
+- `replace` prop browser history mein purane URL ko replace kar deta hai (taaki
+  Back button dabane par user wapas redirect loop mein na jaaye).
+
+
+--------------------------------------------------------------------------------
+7. NESTED ROUTING (`<Route>` ke andar `<Route>` + `<Outlet />`) (`src/App.jsx`)
+--------------------------------------------------------------------------------
+- Jab ek parent page ke andar sub-pages (child routes) dikhane hote hain:
+    <Route path="/Services" element={<ServicesLayout />}>
+      <Route index element={<ServicesIndex />} />
+      <Route path="web" element={<WebService />} />
+      <Route path=":id" element={<ServiceDetail />} />
+    </Route>
+
+- Key Rules:
+  1. `<Outlet />`: Parent component (`ServicesLayout`) ke JSX mein `<Outlet />`
+     lagana zaroori hai. Active child route isi `<Outlet />` ki jagah par render
+     hota hai.
+  2. Relative Paths: Child `<Route>` ke `path` mein shuru mein `/` nahi lagate:
+     - `path="web"` automatically `/Services/web` ban jaata hai.
+     - `path=":id"` automatically `/Services/:id` ban jaata hai.
+  3. `index` Route: `<Route index element={<ServicesIndex />} />` tab render
+     hota hai jab URL exact parent path (`/Services`) par ho.
+
+
+--------------------------------------------------------------------------------
+8. DYNAMIC ROUTING (`:id`) AUR LINKING (`/${id}`) (`src/App.jsx`)
+--------------------------------------------------------------------------------
+- Route mein `:id` lagana:
+    <Route path=":id" element={<ServiceDetail />} />
+  - Colon (`:`) ka matlab hai ki yeh ek dynamic URL parameter (placeholder) hai.
+  - Yeh `/Services/101`, `/Services/102`, `/Services/react` kisi bhi value ko
+    capture kar sakta hai.
+
+- Link karte waqt `/${id}` lagana:
+    <Link to={`/Services/${item.id}`}>
+      {item.title}
+    </Link>
+  - Template literal (backticks `` ` ``) aur `${item.id}` use karke har item ke
+    liye uski unique ID wala dynamic URL banate hain.
+
+
+--------------------------------------------------------------------------------
+9. `useParams()` HOOK (`src/App.jsx`)
+--------------------------------------------------------------------------------
+- Target component (`ServiceDetail`) mein URL se dynamic parameter nikalne ke
+  liye `useParams()` hook use karte hain:
+    const { id } = useParams()
+- Rule: Destructuring mein variable ka naam EXACT wahi hona chahiye jo route
+  mein `:` ke baad likha tha:
+  - Route mein `:id`     => `const { id } = useParams()`
+  - Route mein `:userId` => `const { userId } = useParams()`
+- Is `id` ko use karke hum `.find()` se matching data dikha sakte hain:
+    const service = SERVICES_LIST.find((item) => item.id === id)
+
+
+--------------------------------------------------------------------------------
+10. REACT & JS CONCEPTS JO SAATH MEIN USE HUE HAIN
+--------------------------------------------------------------------------------
+- React Fragments (`<> ... </>`): Bina extra `<div>` add kiye multiple elements
+  return karne ke liye (`App.jsx`, `Navbar.jsx`).
+- `.map()` with `key`: Array ke har item ke liye dynamic `<Link>` render karne
+  ke liye (`key={item.id}` React list rendering ke liye zaroori hai).
+- `.find()`: Array mein se URL `id` ke matching item ko dhundhne ke liye.
+- Conditional Rendering (`? :` ternary operator): Agar service mil gayi toh
+  uska detail dikhao, warna fallback message dikhao.
+- Tailwind CSS v4 (`@import "tailwindcss";` in `src/index.css` &
+  `@tailwindcss/vite` in `vite.config.js`): Utility classes se styling ke liye.
+
+================================================================================
